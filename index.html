@@ -717,9 +717,19 @@
 
       const dateVal = document.getElementById('bookingDate').value;
       const durationMin = getSelectedDuration();
+      let availableCount = 0;
 
       TIME_SLOTS.forEach(time => {
         const status = getSlotAvailability(dateVal, time, durationMin);
+
+        // Remove totalmente da grade os horários já ocupados (incluindo as horas extras da duração)
+        if (status === 'booked') {
+          if (!isSpecialTime && selectedTime === time) {
+            selectedTime = '';
+          }
+          return;
+        }
+
         const isDisabled = status !== 'available';
         const isSelected = !isSpecialTime && selectedTime === time && !isDisabled;
 
@@ -731,15 +741,12 @@
         btn.type = 'button';
         btn.disabled = isDisabled;
 
-        if (status === 'booked') {
-          btn.className = 'time-slot rounded-xl border border-nude-200 bg-nude-100 text-[#B09B9E] py-2.5 text-sm font-medium line-through cursor-not-allowed opacity-70';
-          btn.textContent = time;
-          btn.title = 'Horário já ocupado';
-        } else if (status === 'insufficient') {
+        if (status === 'insufficient') {
           btn.className = 'time-slot rounded-xl border border-amber-200 bg-amber-50 text-amber-700/80 py-2.5 text-xs font-medium cursor-not-allowed';
           btn.innerHTML = `<span class="block text-sm leading-tight">${time}</span><span class="block text-[9px] leading-tight mt-0.5">Sem tempo</span>`;
           btn.title = 'Não há tempo suficiente livre para os serviços selecionados';
         } else {
+          availableCount++;
           btn.className = `time-slot rounded-xl border py-2.5 text-sm font-semibold transition ${
             isSelected
               ? 'selected'
@@ -758,6 +765,14 @@
         }
         grid.appendChild(btn);
       });
+
+      if (grid.children.length === 0) {
+        grid.innerHTML = `
+          <p class="col-span-full text-xs text-[#8C7377] bg-nude-50 border border-dashed border-nude-300 rounded-xl p-3 text-center">
+            Nenhum horário disponível para esta data. Escolha outro dia ou use o botão de Horário Especial.
+          </p>
+        `;
+      }
     }
 
     // Atualizar resumo em tempo real
