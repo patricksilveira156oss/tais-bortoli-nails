@@ -292,7 +292,7 @@
             Confirmar Agendamento no WhatsApp
           </button>
           <p class="text-center text-[11px] text-wine-800/60 mt-3">
-            Ao confirmar, o WhatsApp abrirá com a mensagem pronta e o horário ficará reservado neste aparelho.
+            Ao confirmar, o WhatsApp abrirá com a mensagem pronta e o horário ficará reservado em tempo real.
           </p>
         </div>
       </div>
@@ -319,9 +319,12 @@
   <!-- Toast de Feedback -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-wine-800 text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-full shadow-xl"></div>
 
-  <script>
-    (function () {
-      const WHATSAPP_NUMBER = '555491043674'; // WhatsApp da Taís
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const WHATSAPP_NUMBER = '555491043674'; // WhatsApp da Taís
 
       const PORTFOLIO_IMAGES = {
         unha: [
@@ -358,10 +361,61 @@
 
       const START_HOUR = 8;
       const END_HOUR = 18;
-      const STORAGE_KEY = 'tb_bookings_v1';
 
       let selectedServiceIds = [];
       let selectedTime = null;
+      let bookingsByDate = {}; // Sincronizado em tempo real com a nuvem
+
+      // Configuração de nuvem
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'tais-bortoli-nails';
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let bookingsCollectionRef = null;
+
+      async function initCloudSync() {
+        if (typeof __firebase_config === 'undefined') {
+          return;
+        }
+        try {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (!currentUser) return;
+
+          bookingsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+
+          onSnapshot(
+            bookingsCollectionRef,
+            (snapshot) => {
+              const updated = {};
+              snapshot.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d || !d.date) return;
+                if (!updated[d.date]) updated[d.date] = [];
+                updated[d.date].push({ start: Number(d.start), end: Number(d.end) });
+              });
+              bookingsByDate = updated;
+              renderTimeSlots();
+            },
+            (error) => {
+              console.error('Erro ao sincronizar horários:', error);
+            }
+          );
+        } catch (err) {
+          console.error('Falha ao conectar com a nuvem:', err);
+        }
+      }
 
       const servicesList = document.getElementById('servicesList');
       const summaryBar = document.getElementById('summaryBar');
@@ -404,18 +458,29 @@
       }
 
       function getBookings() {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        } catch {
-          return {};
-        }
+        return bookingsByDate;
       }
 
-      function saveBooking(date, startMin, duration) {
-        const data = getBookings();
-        if (!data[date]) data[date] = [];
-        data[date].push({ start: startMin, end: startMin + duration });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      async function saveBooking(date, startMin, duration, clientName) {
+        const endMin = startMin + duration;
+        // Atualiza imediatamente na tela
+        if (!bookingsByDate[date]) bookingsByDate[date] = [];
+        bookingsByDate[date].push({ start: startMin, end: endMin });
+
+        // Salva na nuvem para bloquear para todas as clientes
+        if (bookingsCollectionRef && currentUser) {
+          try {
+            await addDoc(bookingsCollectionRef, {
+              date,
+              start: startMin,
+              end: endMin,
+              clientName: clientName || '',
+              createdAt: Date.now()
+            });
+          } catch (err) {
+            console.error('Erro ao salvar agendamento na nuvem:', err);
+          }
+        }
       }
 
       function renderServices() {
@@ -556,7 +621,7 @@
         renderTimeSlots();
       });
 
-      confirmBtn.addEventListener('click', () => {
+      confirmBtn.addEventListener('click', async () => {
         const list = getSelectedServices();
         const date = bookingDateInput.value;
         const name = clientNameInput.value.trim();
@@ -573,7 +638,7 @@
         const totalDur = getTotalDuration();
         const totalPrice = list.reduce((acc, s) => acc + s.price, 0);
 
-        saveBooking(date, startMin, totalDur);
+        await saveBooking(date, startMin, totalDur, name);
 
         const [y, m, d] = date.split('-');
         const dateBR = `${d}/${m}/${y}`;
@@ -708,7 +773,7 @@
       // Inicialização
       renderServices();
       renderTimeSlots();
-    })();
+      initCloudSync();
   </script>
 </body>
 </html>
