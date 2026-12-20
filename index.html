@@ -326,454 +326,461 @@
 
     const WHATSAPP_NUMBER = '555491043674'; // WhatsApp da Taís
 
-      const PORTFOLIO_IMAGES = {
-        unha: [
-          'portfolio/unha-tradicional/foto1.jpg.jpeg',
-          'portfolio/unha-tradicional/foto2.jpg.jpeg',
-          'portfolio/unha-tradicional/foto3.jpg.jpeg',
-          'portfolio/unha-tradicional/foto4.jpg.jpeg'
-        ],
-        fibra: [
-          'portfolio/fibra-de-vidro/foto1.jpg.jpeg',
-          'portfolio/fibra-de-vidro/foto2.jpg.jpeg'
-        ],
-        banho: [
-          'portfolio/banho-de-gel/foto.jpg.jpeg',
-          'portfolio/banho-de-gel/foto2.jpg.jpeg',
-          'portfolio/banho-de-gel/foto3.jpg.jpeg',
-          'portfolio/banho-de-gel/foto4.jpg.jpeg',
-          'portfolio/banho-de-gel/foto5.jpg.jpeg'
-        ],
-        sobrancelhas: [
-          'portfolio/designer-de-sobrancelhas/foto1.jpg.jpeg'
-        ]
-      };
+    const PORTFOLIO_IMAGES = {
+      unha: [
+        'portfolio/unha-tradicional/foto1.jpg.jpeg',
+        'portfolio/unha-tradicional/foto2.jpg.jpeg',
+        'portfolio/unha-tradicional/foto3.jpg.jpeg',
+        'portfolio/unha-tradicional/foto4.jpg.jpeg'
+      ],
+      fibra: [
+        'portfolio/fibra-de-vidro/foto1.jpg.jpeg',
+        'portfolio/fibra-de-vidro/foto2.jpg.jpeg'
+      ],
+      banho: [
+        'portfolio/banho-de-gel/foto.jpg.jpeg',
+        'portfolio/banho-de-gel/foto2.jpg.jpeg',
+        'portfolio/banho-de-gel/foto3.jpg.jpeg',
+        'portfolio/banho-de-gel/foto4.jpg.jpeg',
+        'portfolio/banho-de-gel/foto5.jpg.jpeg'
+      ],
+      sobrancelhas: [
+        'portfolio/designer-de-sobrancelhas/foto1.jpg.jpeg'
+      ]
+    };
 
-      const SERVICES = [
-        { id: 'manicure_trad', name: 'Manicure tradicional', price: 33, duration: 40, icon: '💅' },
-        { id: 'pedicure_trad', name: 'Pedicure tradicional', price: 37, duration: 45, icon: '🦶' },
-        { id: 'manicure_gel', name: 'Manicure em gel', price: 50, duration: 75, icon: '✨' },
-        { id: 'pedicure_gel', name: 'Pedicure em gel', price: 57, duration: 60, icon: '💎' },
-        { id: 'banho_gel', name: 'Unhas em gel', price: 67, duration: 90, icon: '💧' },
-        { id: 'alongamento_fibra', name: 'Alongamento de fibra de vidro', price: 100, duration: 150, icon: '🌸' },
-        { id: 'sobrancelhas', name: 'Designer de sobrancelhas', price: 35, duration: 30, icon: '👁️' }
-      ];
+    const SERVICES = [
+      { id: 'manicure_trad', name: 'Manicure tradicional', price: 33, duration: 40, icon: '💅' },
+      { id: 'pedicure_trad', name: 'Pedicure tradicional', price: 37, duration: 45, icon: '🦶' },
+      { id: 'manicure_gel', name: 'Manicure em gel', price: 50, duration: 75, icon: '✨' },
+      { id: 'pedicure_gel', name: 'Pedicure em gel', price: 57, duration: 60, icon: '💎' },
+      { id: 'banho_gel', name: 'Unhas em gel', price: 67, duration: 90, icon: '💧' },
+      { id: 'alongamento_fibra', name: 'Alongamento de fibra de vidro', price: 100, duration: 150, icon: '🌸' },
+      { id: 'sobrancelhas', name: 'Designer de sobrancelhas', price: 35, duration: 30, icon: '👁️' }
+    ];
 
-      const START_HOUR = 8;
-      const END_HOUR = 18;
+    const START_HOUR = 8;
+    const END_HOUR = 18;
 
-      let selectedServiceIds = [];
-      let selectedTime = null;
-      let bookingsByDate = {}; // Sincronizado em tempo real com a nuvem
+    let selectedServiceIds = [];
+    let selectedTime = null;
+    let bookingsByDate = {}; // Sincronizado em tempo real com a nuvem
 
-      // Configuração de nuvem
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'tais-bortoli-nails';
-      let db = null;
-      let auth = null;
-      let currentUser = null;
-      let bookingsCollectionRef = null;
+    // Configuração de nuvem
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tais-bortoli-nails';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let bookingsCollectionRef = null;
 
-      async function initCloudSync() {
-        if (typeof __firebase_config === 'undefined') {
-          return;
+    async function initCloudSync() {
+      const firebaseConfig = typeof __firebase_config !== 'undefined'
+        ? JSON.parse(__firebase_config)
+        : {
+            apiKey: "AIzaSyAJCahcuPTFndcVASdqWMq1wbKq44uE7nE",
+            authDomain: "tais-bortoli-nails.firebaseapp.com",
+            projectId: "tais-bortoli-nails",
+            storageBucket: "tais-bortoli-nails.firebasestorage.app",
+            messagingSenderId: "1024600855842",
+            appId: "1:1024600855842:web:bc713381ab90bfc215817b",
+            measurementId: "G-WY174BWHHY"
+          };
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
         }
-        try {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          db = getFirestore(app);
-          auth = getAuth(app);
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          }
+        if (!currentUser) return;
 
-          if (!currentUser) return;
+        bookingsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
 
-          bookingsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
-
-          onSnapshot(
-            bookingsCollectionRef,
-            (snapshot) => {
-              const updated = {};
-              snapshot.forEach((docSnap) => {
-                const d = docSnap.data();
-                if (!d || !d.date) return;
-                if (!updated[d.date]) updated[d.date] = [];
-                updated[d.date].push({ start: Number(d.start), end: Number(d.end) });
-              });
-              bookingsByDate = updated;
-              renderTimeSlots();
-            },
-            (error) => {
-              console.error('Erro ao sincronizar horários:', error);
-            }
-          );
-        } catch (err) {
-          console.error('Falha ao conectar com a nuvem:', err);
-        }
-      }
-
-      const servicesList = document.getElementById('servicesList');
-      const summaryBar = document.getElementById('summaryBar');
-      const selectedCountEl = document.getElementById('selectedCount');
-      const selectedDurationEl = document.getElementById('selectedDuration');
-      const selectedTotalEl = document.getElementById('selectedTotal');
-      const bookingDateInput = document.getElementById('bookingDate');
-      const timeSlotsEl = document.getElementById('timeSlots');
-      const clientNameInput = document.getElementById('clientName');
-      const clientPhoneInput = document.getElementById('clientPhone');
-      const clientNotesInput = document.getElementById('clientNotes');
-      const confirmBtn = document.getElementById('confirmBtn');
-      const toastEl = document.getElementById('toast');
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.remove('hidden');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.add('hidden'), 3200);
-      }
-
-      function formatCurrency(val) {
-        return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      }
-
-      function formatDuration(mins) {
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        if (h === 0) return `${m} min`;
-        if (m === 0) return `${h}h`;
-        return `${h}h ${m}min`;
-      }
-
-      function getSelectedServices() {
-        return SERVICES.filter(s => selectedServiceIds.includes(s.id));
-      }
-
-      function getTotalDuration() {
-        return getSelectedServices().reduce((acc, s) => acc + s.duration, 0) || 60;
-      }
-
-      function getBookings() {
-        return bookingsByDate;
-      }
-
-      async function saveBooking(date, startMin, duration, clientName) {
-        const endMin = startMin + duration;
-        // Atualiza imediatamente na tela
-        if (!bookingsByDate[date]) bookingsByDate[date] = [];
-        bookingsByDate[date].push({ start: startMin, end: endMin });
-
-        // Salva na nuvem para bloquear para todas as clientes
-        if (bookingsCollectionRef && currentUser) {
-          try {
-            await addDoc(bookingsCollectionRef, {
-              date,
-              start: startMin,
-              end: endMin,
-              clientName: clientName || '',
-              createdAt: Date.now()
+        onSnapshot(
+          bookingsCollectionRef,
+          (snapshot) => {
+            const updated = {};
+            snapshot.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (!d || !d.date) return;
+              if (!updated[d.date]) updated[d.date] = [];
+              updated[d.date].push({ start: Number(d.start), end: Number(d.end) });
             });
-          } catch (err) {
-            console.error('Erro ao salvar agendamento na nuvem:', err);
-          }
-        }
-      }
-
-      function renderServices() {
-        servicesList.innerHTML = SERVICES.map(s => {
-          const active = selectedServiceIds.includes(s.id);
-          return `
-            <button type="button" data-service="${s.id}"
-              class="text-left p-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
-                active
-                  ? 'bg-roseblush-50 border-wine-700 ring-1 ring-wine-700'
-                  : 'bg-white border-roseblush-200 hover:border-wine-600/50'
-              }">
-              <div class="flex items-center gap-3">
-                <span class="text-xl">${s.icon}</span>
-                <div>
-                  <p class="text-sm font-semibold text-wine-800">${s.name}</p>
-                  <p class="text-xs text-wine-600/80">${formatDuration(s.duration)}</p>
-                </div>
-              </div>
-              <span class="text-sm font-bold text-wine-800 whitespace-nowrap">${formatCurrency(s.price)}</span>
-            </button>
-          `;
-        }).join('');
-
-        servicesList.querySelectorAll('[data-service]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-service');
-            if (selectedServiceIds.includes(id)) {
-              selectedServiceIds = selectedServiceIds.filter(x => x !== id);
-            } else {
-              selectedServiceIds.push(id);
-            }
-            selectedTime = null;
-            updateSummary();
-            renderServices();
+            bookingsByDate = updated;
             renderTimeSlots();
-          });
-        });
-      }
-
-      function updateSummary() {
-        const list = getSelectedServices();
-        if (list.length === 0) {
-          summaryBar.classList.add('hidden');
-          return;
-        }
-        summaryBar.classList.remove('hidden');
-        const total = list.reduce((acc, s) => acc + s.price, 0);
-        const dur = list.reduce((acc, s) => acc + s.duration, 0);
-        selectedCountEl.textContent = list.length;
-        selectedDurationEl.textContent = `Duração estimada: ${formatDuration(dur)}`;
-        selectedTotalEl.textContent = formatCurrency(total);
-      }
-
-      function getSlotAvailability(date, slotStartMin, neededDuration) {
-        const endOfDay = END_HOUR * 60;
-        const dayBookings = getBookings()[date] || [];
-
-        // Se o próprio início cai dentro de um horário já agendado
-        for (const b of dayBookings) {
-          if (slotStartMin >= b.start && slotStartMin < b.end) {
-            return 'booked';
+          },
+          (error) => {
+            console.error('Erro ao sincronizar horários:', error);
           }
-        }
+        );
+      } catch (err) {
+        console.error('Falha ao conectar com a nuvem:', err);
+      }
+    }
 
-        // Se não cabe até o fim do expediente
-        if (slotStartMin + neededDuration > endOfDay) {
+    const servicesList = document.getElementById('servicesList');
+    const summaryBar = document.getElementById('summaryBar');
+    const selectedCountEl = document.getElementById('selectedCount');
+    const selectedDurationEl = document.getElementById('selectedDuration');
+    const selectedTotalEl = document.getElementById('selectedTotal');
+    const bookingDateInput = document.getElementById('bookingDate');
+    const timeSlotsEl = document.getElementById('timeSlots');
+    const clientNameInput = document.getElementById('clientName');
+    const clientPhoneInput = document.getElementById('clientPhone');
+    const clientNotesInput = document.getElementById('clientNotes');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+    }
+
+    function formatCurrency(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDuration(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}min`;
+    }
+
+    function getSelectedServices() {
+      return SERVICES.filter(s => selectedServiceIds.includes(s.id));
+    }
+
+    function getTotalDuration() {
+      return getSelectedServices().reduce((acc, s) => acc + s.duration, 0) || 60;
+    }
+
+    function getBookings() {
+      return bookingsByDate;
+    }
+
+    async function saveBooking(date, startMin, duration, clientName) {
+      const endMin = startMin + duration;
+      // Atualiza imediatamente na tela
+      if (!bookingsByDate[date]) bookingsByDate[date] = [];
+      bookingsByDate[date].push({ start: startMin, end: endMin });
+
+      // Salva na nuvem para bloquear para todas as clientes
+      if (bookingsCollectionRef && currentUser) {
+        try {
+          await addDoc(bookingsCollectionRef, {
+            date,
+            start: startMin,
+            end: endMin,
+            clientName: clientName || '',
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.error('Erro ao salvar agendamento na nuvem:', err);
+        }
+      }
+    }
+
+    function renderServices() {
+      servicesList.innerHTML = SERVICES.map(s => {
+        const active = selectedServiceIds.includes(s.id);
+        return `
+          <button type="button" data-service="${s.id}"
+            class="text-left p-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
+              active
+                ? 'bg-roseblush-50 border-wine-700 ring-1 ring-wine-700'
+                : 'bg-white border-roseblush-200 hover:border-wine-600/50'
+            }">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">${s.icon}</span>
+              <div>
+                <p class="text-sm font-semibold text-wine-800">${s.name}</p>
+                <p class="text-xs text-wine-600/80">${formatDuration(s.duration)}</p>
+              </div>
+            </div>
+            <span class="text-sm font-bold text-wine-800 whitespace-nowrap">${formatCurrency(s.price)}</span>
+          </button>
+        `;
+      }).join('');
+
+      servicesList.querySelectorAll('[data-service]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-service');
+          if (selectedServiceIds.includes(id)) {
+            selectedServiceIds = selectedServiceIds.filter(x => x !== id);
+          } else {
+            selectedServiceIds.push(id);
+          }
+          selectedTime = null;
+          updateSummary();
+          renderServices();
+          renderTimeSlots();
+        });
+      });
+    }
+
+    function updateSummary() {
+      const list = getSelectedServices();
+      if (list.length === 0) {
+        summaryBar.classList.add('hidden');
+        return;
+      }
+      summaryBar.classList.remove('hidden');
+      const total = list.reduce((acc, s) => acc + s.price, 0);
+      const dur = list.reduce((acc, s) => acc + s.duration, 0);
+      selectedCountEl.textContent = list.length;
+      selectedDurationEl.textContent = `Duração estimada: ${formatDuration(dur)}`;
+      selectedTotalEl.textContent = formatCurrency(total);
+    }
+
+    function getSlotAvailability(date, slotStartMin, neededDuration) {
+      const endOfDay = END_HOUR * 60;
+      const dayBookings = getBookings()[date] || [];
+
+      // Se o próprio início cai dentro de um horário já agendado
+      for (const b of dayBookings) {
+        if (slotStartMin >= b.start && slotStartMin < b.end) {
+          return 'booked';
+        }
+      }
+
+      // Se não cabe até o fim do expediente
+      if (slotStartMin + neededDuration > endOfDay) {
+        return 'insufficient';
+      }
+
+      // Se o intervalo [início, início + duração) encosta em algum agendamento
+      const slotEndMin = slotStartMin + neededDuration;
+      for (const b of dayBookings) {
+        if (slotStartMin < b.end && slotEndMin > b.start) {
           return 'insufficient';
         }
-
-        // Se o intervalo [início, início + duração) encosta em algum agendamento
-        const slotEndMin = slotStartMin + neededDuration;
-        for (const b of dayBookings) {
-          if (slotStartMin < b.end && slotEndMin > b.start) {
-            return 'insufficient';
-          }
-        }
-
-        return 'available';
       }
 
-      function renderTimeSlots() {
-        const date = bookingDateInput.value;
-        if (!date) {
-          timeSlotsEl.innerHTML = '<p class="col-span-full text-xs text-wine-800/60">Selecione uma data para ver os horários.</p>';
-          return;
+      return 'available';
+    }
+
+    function renderTimeSlots() {
+      const date = bookingDateInput.value;
+      if (!date) {
+        timeSlotsEl.innerHTML = '<p class="col-span-full text-xs text-wine-800/60">Selecione uma data para ver os horários.</p>';
+        return;
+      }
+
+      const duration = getTotalDuration();
+      let html = '';
+      let countAvailable = 0;
+
+      for (let h = START_HOUR; h < END_HOUR; h++) {
+        const startMin = h * 60;
+        const label = `${String(h).padStart(2, '0')}:00`;
+        const status = getSlotAvailability(date, startMin, duration);
+
+        if (status === 'booked') {
+          // Horários ocupados somem completamente da grade
+          continue;
         }
 
-        const duration = getTotalDuration();
-        let html = '';
-        let countAvailable = 0;
-
-        for (let h = START_HOUR; h < END_HOUR; h++) {
-          const startMin = h * 60;
-          const label = `${String(h).padStart(2, '0')}:00`;
-          const status = getSlotAvailability(date, startMin, duration);
-
-          if (status === 'booked') {
-            // Horários ocupados somem completamente da grade
-            continue;
-          }
-
-          if (status === 'insufficient') {
-            html += `<button type="button" disabled class="py-2.5 rounded-xl border border-roseblush-100 bg-nude-50 text-wine-800/35 text-xs font-medium cursor-not-allowed">Sem tempo</button>`;
-          } else {
-            countAvailable++;
-            const isSelected = selectedTime === label;
-            html += `<button type="button" data-time="${label}" class="py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition ${
-              isSelected
-                ? 'bg-wine-700 border-wine-700 text-white shadow-sm'
-                : 'bg-white border-roseblush-200 text-wine-800 hover:border-wine-700'
-            }">${label}</button>`;
-          }
+        if (status === 'insufficient') {
+          html += `<button type="button" disabled class="py-2.5 rounded-xl border border-roseblush-100 bg-nude-50 text-wine-800/35 text-xs font-medium cursor-not-allowed">Sem tempo</button>`;
+        } else {
+          countAvailable++;
+          const isSelected = selectedTime === label;
+          html += `<button type="button" data-time="${label}" class="py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition ${
+            isSelected
+              ? 'bg-wine-700 border-wine-700 text-white shadow-sm'
+              : 'bg-white border-roseblush-200 text-wine-800 hover:border-wine-700'
+          }">${label}</button>`;
         }
+      }
 
-        if (countAvailable === 0 && !html) {
-          html = '<p class="col-span-full text-xs text-wine-700 font-medium bg-roseblush-50 border border-roseblush-200 rounded-xl p-3">Não há horários livres nesta data. Escolha outro dia.</p>';
-        }
+      if (countAvailable === 0 && !html) {
+        html = '<p class="col-span-full text-xs text-wine-700 font-medium bg-roseblush-50 border border-roseblush-200 rounded-xl p-3">Não há horários livres nesta data. Escolha outro dia.</p>';
+      }
 
-        timeSlotsEl.innerHTML = html;
-        timeSlotsEl.querySelectorAll('[data-time]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedTime = btn.getAttribute('data-time');
-            renderTimeSlots();
-          });
+      timeSlotsEl.innerHTML = html;
+      timeSlotsEl.querySelectorAll('[data-time]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTime = btn.getAttribute('data-time');
+          renderTimeSlots();
         });
-      }
-
-      // Data padrão: hoje
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      bookingDateInput.min = `${yyyy}-${mm}-${dd}`;
-      bookingDateInput.value = `${yyyy}-${mm}-${dd}`;
-      bookingDateInput.addEventListener('change', () => {
-        selectedTime = null;
-        renderTimeSlots();
       });
+    }
 
-      confirmBtn.addEventListener('click', async () => {
-        const list = getSelectedServices();
-        const date = bookingDateInput.value;
-        const name = clientNameInput.value.trim();
-        const phone = clientPhoneInput.value.trim();
-        const notes = clientNotesInput.value.trim();
+    // Data padrão: hoje
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    bookingDateInput.min = `${yyyy}-${mm}-${dd}`;
+    bookingDateInput.value = `${yyyy}-${mm}-${dd}`;
+    bookingDateInput.addEventListener('change', () => {
+      selectedTime = null;
+      renderTimeSlots();
+    });
 
-        if (list.length === 0) return showToast('Selecione pelo menos 1 serviço.');
-        if (!date) return showToast('Escolha uma data.');
-        if (!selectedTime) return showToast('Escolha um horário disponível.');
-        if (!name) return showToast('Informe seu nome.');
+    confirmBtn.addEventListener('click', async () => {
+      const list = getSelectedServices();
+      const date = bookingDateInput.value;
+      const name = clientNameInput.value.trim();
+      const phone = clientPhoneInput.value.trim();
+      const notes = clientNotesInput.value.trim();
 
-        const [hh, min] = selectedTime.split(':').map(Number);
-        const startMin = hh * 60 + min;
-        const totalDur = getTotalDuration();
-        const totalPrice = list.reduce((acc, s) => acc + s.price, 0);
+      if (list.length === 0) return showToast('Selecione pelo menos 1 serviço.');
+      if (!date) return showToast('Escolha uma data.');
+      if (!selectedTime) return showToast('Escolha um horário disponível.');
+      if (!name) return showToast('Informe seu nome.');
 
-        await saveBooking(date, startMin, totalDur, name);
+      const [hh, min] = selectedTime.split(':').map(Number);
+      const startMin = hh * 60 + min;
+      const totalDur = getTotalDuration();
+      const totalPrice = list.reduce((acc, s) => acc + s.price, 0);
 
-        const [y, m, d] = date.split('-');
-        const dateBR = `${d}/${m}/${y}`;
-        const servicesText = list.map(s => `• ${s.name} (${formatCurrency(s.price)})`).join('\n');
+      await saveBooking(date, startMin, totalDur, name);
 
-        let msg = `Olá, Tais! Gostaria de agendar:\n\n`;
-        msg += `*Cliente:* ${name}\n`;
-        if (phone) msg += `*WhatsApp:* ${phone}\n`;
-        msg += `*Data:* ${dateBR}\n`;
-        msg += `*Horário:* ${selectedTime}\n`;
-        msg += `*Duração estimada:* ${formatDuration(totalDur)}\n\n`;
-        msg += `*Serviços:*\n${servicesText}\n\n`;
-        msg += `*Total:* ${formatCurrency(totalPrice)}`;
-        if (notes) msg += `\n*Observações:* ${notes}`;
+      const [y, m, d] = date.split('-');
+      const dateBR = `${d}/${m}/${y}`;
+      const servicesText = list.map(s => `• ${s.name} (${formatCurrency(s.price)})`).join('\n');
 
-        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-        selectedTime = null;
-        renderTimeSlots();
-        showToast('Horário reservado! Abrindo WhatsApp...');
-        window.open(url, '_blank');
-      });
+      let msg = `Olá, Tais! Gostaria de agendar:\n\n`;
+      msg += `*Cliente:* ${name}\n`;
+      if (phone) msg += `*WhatsApp:* ${phone}\n`;
+      msg += `*Data:* ${dateBR}\n`;
+      msg += `*Horário:* ${selectedTime}\n`;
+      msg += `*Duração estimada:* ${formatDuration(totalDur)}\n\n`;
+      msg += `*Serviços:*\n${servicesText}\n\n`;
+      msg += `*Total:* ${formatCurrency(totalPrice)}`;
+      if (notes) msg += `\n*Observações:* ${notes}`;
 
-      // Lightbox
-      const lightboxModal = document.getElementById('lightboxModal');
-      const lightboxImg = document.getElementById('lightboxImg');
-      const lightboxCaption = document.getElementById('lightboxCaption');
-      const lightboxPrev = document.getElementById('lightboxPrev');
-      const lightboxNext = document.getElementById('lightboxNext');
-      const lightboxClose = document.getElementById('lightboxClose');
-      let lbImages = [];
-      let lbIndex = 0;
-      let lbTitle = '';
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      selectedTime = null;
+      renderTimeSlots();
+      showToast('Horário reservado! Abrindo WhatsApp...');
+      window.open(url, '_blank');
+    });
 
-      function updateLightbox() {
-        lightboxImg.src = lbImages[lbIndex];
-        lightboxCaption.textContent = lbImages.length > 1
-          ? `${lbTitle} (${lbIndex + 1}/${lbImages.length})`
-          : lbTitle;
-        const showNav = lbImages.length > 1;
-        lightboxPrev.classList.toggle('hidden', !showNav);
-        lightboxNext.classList.toggle('hidden', !showNav);
-      }
+    // Lightbox
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+    const lightboxClose = document.getElementById('lightboxClose');
+    let lbImages = [];
+    let lbIndex = 0;
+    let lbTitle = '';
 
-      function openLightbox(images, index, title) {
-        if (!images || images.length === 0) return;
-        lbImages = images;
-        lbIndex = index;
-        lbTitle = title || '';
-        updateLightbox();
-        lightboxModal.classList.remove('hidden');
-        lightboxModal.classList.add('flex');
-      }
+    function updateLightbox() {
+      lightboxImg.src = lbImages[lbIndex];
+      lightboxCaption.textContent = lbImages.length > 1
+        ? `${lbTitle} (${lbIndex + 1}/${lbImages.length})`
+        : lbTitle;
+      const showNav = lbImages.length > 1;
+      lightboxPrev.classList.toggle('hidden', !showNav);
+      lightboxNext.classList.toggle('hidden', !showNav);
+    }
 
-      function closeLightbox() {
-        lightboxModal.classList.add('hidden');
-        lightboxModal.classList.remove('flex');
-      }
+    function openLightbox(images, index, title) {
+      if (!images || images.length === 0) return;
+      lbImages = images;
+      lbIndex = index;
+      lbTitle = title || '';
+      updateLightbox();
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+    }
 
-      lightboxClose.addEventListener('click', closeLightbox);
-      lightboxPrev.addEventListener('click', (e) => {
-        e.stopPropagation();
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+      updateLightbox();
+    });
+    lightboxNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lbIndex = (lbIndex + 1) % lbImages.length;
+      updateLightbox();
+    });
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (lightboxModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft' && lbImages.length > 1) {
         lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
         updateLightbox();
-      });
-      lightboxNext.addEventListener('click', (e) => {
-        e.stopPropagation();
+      }
+      if (e.key === 'ArrowRight' && lbImages.length > 1) {
         lbIndex = (lbIndex + 1) % lbImages.length;
         updateLightbox();
-      });
-      lightboxModal.addEventListener('click', (e) => {
-        if (e.target === lightboxModal) closeLightbox();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (lightboxModal.classList.contains('hidden')) return;
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft' && lbImages.length > 1) {
-          lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
-          updateLightbox();
-        }
-        if (e.key === 'ArrowRight' && lbImages.length > 1) {
-          lbIndex = (lbIndex + 1) % lbImages.length;
-          updateLightbox();
-        }
+      }
+    });
+
+    // Carrosséis do Portfólio
+    document.querySelectorAll('[data-carousel]').forEach((card) => {
+      const key = card.getAttribute('data-carousel');
+      const images = PORTFOLIO_IMAGES[key] || [];
+      const imgEl = card.querySelector('.carousel-img');
+      const cardTitle = card.querySelector('.font-serif')?.textContent || '';
+      let currentIndex = 0;
+
+      card.addEventListener('click', () => {
+        openLightbox(images, currentIndex, cardTitle);
       });
 
-      // Carrosséis do Portfólio
-      document.querySelectorAll('[data-carousel]').forEach((card) => {
-        const key = card.getAttribute('data-carousel');
-        const images = PORTFOLIO_IMAGES[key] || [];
-        const imgEl = card.querySelector('.carousel-img');
-        const cardTitle = card.querySelector('.font-serif')?.textContent || '';
-        let currentIndex = 0;
+      if (images.length <= 1) return;
 
-        card.addEventListener('click', () => {
-          openLightbox(images, currentIndex, cardTitle);
-        });
+      const prevBtn = card.querySelector('.carousel-prev');
+      const nextBtn = card.querySelector('.carousel-next');
+      const dotsContainer = card.querySelector('.carousel-dots');
 
-        if (images.length <= 1) return;
+      function renderDots() {
+        dotsContainer.innerHTML = images.map((_, i) => `
+          <span class="w-1.5 h-1.5 rounded-full transition ${i === currentIndex ? 'bg-white scale-125' : 'bg-white/50'}"></span>
+        `).join('');
+      }
 
-        const prevBtn = card.querySelector('.carousel-prev');
-        const nextBtn = card.querySelector('.carousel-next');
-        const dotsContainer = card.querySelector('.carousel-dots');
-
-        function renderDots() {
-          dotsContainer.innerHTML = images.map((_, i) => `
-            <span class="w-1.5 h-1.5 rounded-full transition ${i === currentIndex ? 'bg-white scale-125' : 'bg-white/50'}"></span>
-          `).join('');
-        }
-
-        function showSlide(index) {
-          currentIndex = (index + images.length) % images.length;
-          imgEl.src = images[currentIndex];
-          renderDots();
-        }
-
-        if (prevBtn) {
-          prevBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            showSlide(currentIndex - 1);
-          });
-        }
-        if (nextBtn) {
-          nextBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            showSlide(currentIndex + 1);
-          });
-        }
-
+      function showSlide(index) {
+        currentIndex = (index + images.length) % images.length;
+        imgEl.src = images[currentIndex];
         renderDots();
-      });
+      }
 
-      // Inicialização
-      renderServices();
-      renderTimeSlots();
-      initCloudSync();
+      if (prevBtn) {
+        prevBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showSlide(currentIndex - 1);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showSlide(currentIndex + 1);
+        });
+      }
+
+      renderDots();
+    });
+
+    // Inicialização
+    renderServices();
+    renderTimeSlots();
+    initCloudSync();
   </script>
 </body>
 </html>
