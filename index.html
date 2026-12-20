@@ -361,6 +361,7 @@
 
     const START_HOUR = 8;
     const END_HOUR = 18;
+    const LAST_SLOT_HOUR = 18; // Inclui o horário das 18:00
 
     let selectedServiceIds = [];
     let selectedTime = null;
@@ -553,8 +554,8 @@
         }
       }
 
-      // Se não cabe até o fim do expediente
-      if (slotStartMin + neededDuration > endOfDay) {
+      // Permite o horário das 18:00 mesmo que ultrapasse 18:00 (ou se não encostar em outro agendamento)
+      if (slotStartMin + neededDuration > (LAST_SLOT_HOUR + 1) * 60) {
         return 'insufficient';
       }
 
@@ -580,7 +581,7 @@
       let html = '';
       let countAvailable = 0;
 
-      for (let h = START_HOUR; h < END_HOUR; h++) {
+      for (let h = START_HOUR; h <= LAST_SLOT_HOUR; h++) {
         const startMin = h * 60;
         const label = `${String(h).padStart(2, '0')}:00`;
         const status = getSlotAvailability(date, startMin, duration);
@@ -603,8 +604,20 @@
         }
       }
 
-      if (countAvailable === 0 && !html) {
-        html = '<p class="col-span-full text-xs text-wine-700 font-medium bg-roseblush-50 border border-roseblush-200 rounded-xl p-3">Não há horários livres nesta data. Escolha outro dia.</p>';
+      // Opção de Horário Especial
+      const isSpecialSelected = selectedTime === 'especial';
+      html += `
+        <button type="button" data-time="especial" class="col-span-full sm:col-span-2 py-2.5 px-3 rounded-xl border border-dashed text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+          isSpecialSelected
+            ? 'bg-wine-700 border-wine-700 text-white shadow-sm'
+            : 'bg-roseblush-50/70 border-wine-600/40 text-wine-800 hover:border-wine-700'
+        }">
+          <span>✨</span> Horário especial (a combinar)
+        </button>
+      `;
+
+      if (countAvailable === 0) {
+        html = '<p class="col-span-full text-xs text-wine-700 font-medium bg-roseblush-50 border border-roseblush-200 rounded-xl p-3 mb-1">Todos os horários normais estão ocupados. Você pode solicitar um horário especial abaixo:</p>' + html;
       }
 
       timeSlotsEl.innerHTML = html;
@@ -640,22 +653,26 @@
       if (!selectedTime) return showToast('Escolha um horário disponível.');
       if (!name) return showToast('Informe seu nome.');
 
-      const [hh, min] = selectedTime.split(':').map(Number);
-      const startMin = hh * 60 + min;
       const totalDur = getTotalDuration();
       const totalPrice = list.reduce((acc, s) => acc + s.price, 0);
+      const isSpecial = selectedTime === 'especial';
 
-      await saveBooking(date, startMin, totalDur, name);
+      if (!isSpecial) {
+        const [hh, min] = selectedTime.split(':').map(Number);
+        const startMin = hh * 60 + min;
+        await saveBooking(date, startMin, totalDur, name);
+      }
 
       const [y, m, d] = date.split('-');
       const dateBR = `${d}/${m}/${y}`;
       const servicesText = list.map(s => `• ${s.name} (${formatCurrency(s.price)})`).join('\n');
+      const horarioTexto = isSpecial ? 'Horário especial (a combinar)' : selectedTime;
 
       let msg = `Olá, Tais! Gostaria de agendar:\n\n`;
       msg += `*Cliente:* ${name}\n`;
       if (phone) msg += `*WhatsApp:* ${phone}\n`;
       msg += `*Data:* ${dateBR}\n`;
-      msg += `*Horário:* ${selectedTime}\n`;
+      msg += `*Horário:* ${horarioTexto}\n`;
       msg += `*Duração estimada:* ${formatDuration(totalDur)}\n\n`;
       msg += `*Serviços:*\n${servicesText}\n\n`;
       msg += `*Total:* ${formatCurrency(totalPrice)}`;
@@ -664,7 +681,7 @@
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
       selectedTime = null;
       renderTimeSlots();
-      showToast('Horário reservado! Abrindo WhatsApp...');
+      showToast(isSpecial ? 'Abrindo WhatsApp para combinar horário...' : 'Horário reservado! Abrindo WhatsApp...');
       window.open(url, '_blank');
     });
 
