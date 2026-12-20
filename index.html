@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tais Bortoli — Nail Designer</title>
+  <meta name="description" content="Agende seu horário online com Tais Bortoli — Nail Designer. Manicure, pedicure, fibra de vidro, SPA dos pés e sobrancelhas. Rua David Canabarro, 46 - DEA.">
+  <meta name="theme-color" content="#8E3E4C">
+  <!-- Open Graph (prévia ao compartilhar no WhatsApp / redes sociais) -->
+  <meta property="og:title" content="Tais Bortoli — Nail Designer">
+  <meta property="og:description" content="Seu autocuidado, nossa prioridade! Agende seu horário online direto pelo WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <!-- Favicon SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%238E3E4C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia, serif' font-size='44' font-weight='bold'%3ETB%3C/text%3E%3C/svg%3E">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nude: {
+              50: '#FDFBF9',
+              100: '#F7F1EB',
+              200: '#EFE3D8',
+              300: '#E2CEBE',
+            },
+            roseblush: {
+              100: '#FCECEF',
+              200: '#F5D0D6',
+              300: '#E9AEB9',
+              400: '#D98695',
+              500: '#C46476',
+            },
+            wine: {
+              600: '#8E3E4C',
+              700: '#722F3B',
+              800: '#56212B',
+            },
+            gold: {
+              400: '#D4B07A',
+              500: '#B89258',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(114, 47, 59, 0.12)',
+            card: '0 4px 20px rgba(114, 47, 59, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF9;
+      color: #3D2B2E;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .service-card.selected {
+      border-color: #C46476;
+      background-color: #FCECEF;
+      box-shadow: 0 8px 24px -8px rgba(196, 100, 118, 0.35);
+    }
+    .service-card.selected .check-badge {
+      background-color: #8E3E4C;
+      border-color: #8E3E4C;
+      color: #FFFFFF;
+    }
+    .time-slot.selected {
+      background-color: #8E3E4C;
+      color: #FFFFFF;
+      border-color: #8E3E4C;
+      box-shadow: 0 6px 16px -6px rgba(142, 62, 76, 0.5);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #F7F1EB; }
+    ::-webkit-scrollbar-thumb { background: #D9B7BD; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C46476; }
+  </style>
+</head>
+<body class="antialiased selection:bg-roseblush-200 selection:text-wine-800">
+
+  <!-- Barra de Navegação Superior -->
+  <header class="sticky top-0 z-40 bg-nude-50/90 backdrop-blur-md border-b border-nude-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#topo" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-roseblush-200 to-roseblush-300 flex items-center justify-center text-wine-800 font-serif font-bold text-sm shadow-sm">
+          TB
+        </span>
+        <div class="leading-tight">
+          <p id="navStudioName" class="font-serif font-semibold text-wine-800 text-base sm:text-lg tracking-tight">Tais Bortoli</p>
+          <p class="text-[11px] text-wine-600/80 uppercase tracking-widest">Nail Designer</p>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#galeria" class="hidden sm:inline-block text-sm font-medium text-wine-700 hover:text-wine-800 px-3 py-2 rounded-full transition">Portfólio</a>
+        <a href="#agendar" class="text-xs sm:text-sm font-semibold bg-wine-600 hover:bg-wine-700 text-white px-4 py-2 rounded-full shadow-sm transition active:scale-95">
+          Agendar
+        </a>
+        <button id="openConfigTopBtn" type="button" disabled title="Configuração desativada" class="p-2 rounded-full text-wine-700/40 cursor-not-allowed opacity-50" aria-label="Configuração desativada">
+          <!-- Ícone Engrenagem SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="topo" class="relative overflow-hidden bg-gradient-to-b from-nude-100 via-roseblush-100/50 to-nude-50">
+    <!-- Elementos decorativos suaves -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-roseblush-200/40 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 -left-20 w-64 h-64 rounded-full bg-gold-400/15 blur-3xl"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-14 sm:pt-20 sm:pb-20 relative">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-roseblush-200 text-xs font-medium text-wine-700 shadow-sm mb-5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Agendamento online direto no WhatsApp
+        </span>
+        <h1 id="heroStudioName" class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-wine-800 leading-tight tracking-tight mb-4">
+          Tais Bortoli
+        </h1>
+        <p class="font-serif italic text-lg sm:text-xl text-roseblush-500 mb-4">
+          Nail Designer • Seu autocuidado, nossa prioridade!
+        </p>
+        <p class="text-sm sm:text-base text-[#5C4448] leading-relaxed mb-8">
+          Cuidado delicado, higiene rigorosa e acabamento impecável para realçar a beleza das suas mãos e pés. Escolha seus serviços, data e horário em menos de 1 minuto.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-10">
+          <a href="#agendar" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-wine-600 hover:bg-wine-700 text-white font-semibold px-8 py-3.5 rounded-full shadow-soft transition transform hover:-translate-y-0.5 active:scale-95">
+            <span>Agendar Horário</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </a>
+          <a href="#galeria" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-nude-100 text-wine-700 font-medium px-7 py-3.5 rounded-full border border-nude-200 transition">
+            Ver Trabalhos
+          </a>
+        </div>
+
+        <!-- Informações rápidas: Endereço e Horário -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left">
+          <div class="flex items-center gap-3 bg-white/80 backdrop-blur-sm border border-nude-200/80 rounded-2xl px-4 py-3 shadow-card">
+            <div class="w-9 h-9 rounded-xl bg-roseblush-100 flex items-center justify-center text-wine-700 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-wine-600/70 font-semibold">Endereço</p>
+              <p id="heroAddress" class="text-xs sm:text-sm font-medium text-wine-800">Rua David Canabarro, 46 - DEA</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 bg-white/80 backdrop-blur-sm border border-nude-200/80 rounded-2xl px-4 py-3 shadow-card">
+            <div class="w-9 h-9 rounded-xl bg-roseblush-100 flex items-center justify-center text-wine-700 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-wine-600/70 font-semibold">Atendimento</p>
+              <p class="text-xs sm:text-sm font-medium text-wine-800">Segunda a Domingo: 08:00 às 18:00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conteúdo Principal: Fluxo de Agendamento -->
+  <main id="agendar" class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+    <!-- Indicador de Passos -->
+    <div class="flex items-center justify-center gap-2 sm:gap-4 mb-10 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-wine-800 font-semibold">
+        <span class="w-6 h-6 rounded-full bg-wine-600 text-white flex items-center justify-center text-xs">1</span>
+        <span>Serviços</span>
+      </div>
+      <div class="w-6 sm:w-12 h-px bg-nude-300"></div>
+      <div class="flex items-center gap-2 text-wine-800 font-semibold">
+        <span class="w-6 h-6 rounded-full bg-wine-600 text-white flex items-center justify-center text-xs">2</span>
+        <span>Data e Hora</span>
+      </div>
+      <div class="w-6 sm:w-12 h-px bg-nude-300"></div>
+      <div class="flex items-center gap-2 text-wine-800 font-semibold">
+        <span class="w-6 h-6 rounded-full bg-wine-600 text-white flex items-center justify-center text-xs">3</span>
+        <span>Seus Dados</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Coluna Esquerda: Formulário em Passos -->
+      <div class="lg:col-span-7 space-y-8">
+
+        <!-- PASSO 1: Seleção de Serviços -->
+        <section class="bg-white rounded-3xl border border-nude-200 p-5 sm:p-7 shadow-card">
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-roseblush-500">Passo 1 de 3</span>
+              <h2 class="font-serif text-2xl font-semibold text-wine-800 mt-0.5">Escolha os Serviços</h2>
+              <p class="text-xs sm:text-sm text-[#6C5357] mt-1">Você pode selecionar um ou mais serviços.</p>
+            </div>
+            <span id="selectedCountBadge" class="shrink-0 text-xs font-semibold bg-roseblush-100 text-wine-700 px-3 py-1 rounded-full">
+              0 selecionados
+            </span>
+          </div>
+
+          <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Renderizado via JS -->
+          </div>
+        </section>
+
+        <!-- PASSO 2: Escolha de Data e Horário -->
+        <section class="bg-white rounded-3xl border border-nude-200 p-5 sm:p-7 shadow-card">
+          <div class="mb-5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-roseblush-500">Passo 2 de 3</span>
+            <h2 class="font-serif text-2xl font-semibold text-wine-800 mt-0.5">Data e Horário</h2>
+            <p class="text-xs sm:text-sm text-[#6C5357] mt-1">Selecione o melhor dia e horário para você.</p>
+          </div>
+
+          <div class="mb-6">
+            <label for="bookingDate" class="block text-sm font-semibold text-wine-800 mb-2">Escolha a data</label>
+            <input
+              type="date"
+              id="bookingDate"
+              class="w-full sm:w-64 rounded-2xl border border-nude-300 bg-nude-50 px-4 py-3 text-sm font-medium text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400 focus:border-roseblush-400 transition"
+            >
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-wine-800 mb-3">Horários disponíveis</p>
+            <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+              <!-- Renderizado via JS -->
+            </div>
+
+            <!-- Opção de Horário Especial -->
+            <div class="mt-4 pt-4 border-t border-nude-200/80">
+              <button
+                type="button"
+                id="specialTimeToggleBtn"
+                class="time-slot w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-roseblush-400 bg-roseblush-100/40 hover:bg-roseblush-100 text-wine-700 px-4 py-2.5 text-sm font-semibold transition"
+              >
+                <span>✨ Horário especial (informar horário)</span>
+              </button>
+              <div id="specialTimeContainer" class="hidden mt-3 max-w-xs">
+                <label for="specialTimeInput" class="block text-xs font-semibold text-wine-700 mb-1.5">
+                  Qual horário você prefere?
+                </label>
+                <input
+                  type="time"
+                  id="specialTimeInput"
+                  class="w-full rounded-2xl border border-nude-300 bg-nude-50 px-4 py-2.5 text-sm font-medium text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400 focus:border-roseblush-400 transition"
+                >
+                <p class="text-[11px] text-[#8C7377] mt-1">Sujeito à confirmação de disponibilidade no WhatsApp.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASSO 3: Dados do Cliente -->
+        <section class="bg-white rounded-3xl border border-nude-200 p-5 sm:p-7 shadow-card">
+          <div class="mb-5">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-roseblush-500">Passo 3 de 3</span>
+            <h2 class="font-serif text-2xl font-semibold text-wine-800 mt-0.5">Seus Dados</h2>
+            <p class="text-xs sm:text-sm text-[#6C5357] mt-1">Preencha suas informações para confirmar o agendamento.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="clientName" class="block text-sm font-semibold text-wine-800 mb-1.5">Seu nome completo</label>
+                <input
+                  type="text"
+                  id="clientName"
+                  placeholder="Ex: Maria Silva"
+                  class="w-full rounded-2xl border border-nude-300 bg-nude-50 px-4 py-3 text-sm text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400 focus:border-roseblush-400 transition"
+                >
+              </div>
+              <div>
+                <label for="clientPhone" class="block text-sm font-semibold text-wine-800 mb-1.5">Seu WhatsApp</label>
+                <input
+                  type="tel"
+                  id="clientPhone"
+                  placeholder="(54) 99999-9999"
+                  class="w-full rounded-2xl border border-nude-300 bg-nude-50 px-4 py-3 text-sm text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400 focus:border-roseblush-400 transition"
+                >
+              </div>
+            </div>
+            <div>
+              <label for="clientNotes" class="block text-sm font-semibold text-wine-800 mb-1.5">Observações <span class="font-normal text-[#8C7377]">(opcional)</span></label>
+              <textarea
+                id="clientNotes"
+                rows="3"
+                placeholder="Ex: Prefiro esmalte claro, preciso fazer manutenção..."
+                class="w-full rounded-2xl border border-nude-300 bg-nude-50 px-4 py-3 text-sm text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400 focus:border-roseblush-400 transition resize-none"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Coluna Direita: Resumo Fixo / Sticky -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24">
+        <div class="bg-white rounded-3xl border border-roseblush-200 p-5 sm:p-7 shadow-soft">
+          <div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-nude-200">
+            <span class="text-xl">💅</span>
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-wine-800 leading-tight">Resumo do Agendamento</h3>
+              <p class="text-xs text-[#7D6367]">Confira antes de enviar pelo WhatsApp</p>
+            </div>
+          </div>
+
+          <!-- Lista de serviços selecionados -->
+          <div class="mb-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-wine-600/70 mb-2">Serviços escolhidos</p>
+            <div id="summaryServices" class="space-y-2 text-sm text-[#5C4448]">
+              <p class="italic text-[#9C8488] text-xs py-2 bg-nude-50 rounded-xl px-3 border border-dashed border-nude-300">
+                Nenhum serviço selecionado ainda.
+              </p>
+            </div>
+          </div>
+
+          <!-- Detalhes Data / Hora / Cliente -->
+          <div class="space-y-2.5 py-4 border-y border-nude-200 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#7D6367]">Data</span>
+              <span id="summaryDate" class="font-semibold text-wine-800">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#7D6367]">Horário</span>
+              <span id="summaryTime" class="font-semibold text-wine-800">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#7D6367]">Duração estimada</span>
+              <span id="summaryDuration" class="font-semibold text-wine-800">0 min</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#7D6367]">Cliente</span>
+              <span id="summaryName" class="font-semibold text-wine-800 truncate max-w-[180px]">—</span>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="flex items-center justify-between my-5">
+            <span class="text-base font-semibold text-wine-800">Valor total</span>
+            <span id="summaryTotal" class="font-serif text-2xl font-bold text-wine-700">R$ 0,00</span>
+          </div>
+
+          <!-- Mensagem de erro de validação -->
+          <div id="validationAlert" class="hidden mb-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs px-4 py-3 font-medium"></div>
+
+          <!-- Botão WhatsApp -->
+          <button
+            id="confirmWhatsappBtn"
+            type="button"
+            class="w-full flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#1FB858] text-white font-bold py-4 px-5 rounded-2xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 active:scale-[0.98] text-sm sm:text-base"
+          >
+            <!-- Ícone WhatsApp SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.21-1.63a11.93 11.93 0 005.85 1.5h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.42zM12.06 21.85h-.01a9.9 9.9 0 01-5.05-1.38l-.36-.21-3.68.97.98-3.59-.24-.37a9.87 9.87 0 01-1.51-5.29c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.87-9.94 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+            </svg>
+            <span>Confirmar no WhatsApp</span>
+          </button>
+
+          <p class="text-[11px] text-center text-[#8C7377] mt-3 leading-relaxed">
+            Ao clicar, você será redirecionado ao WhatsApp com a mensagem pronta para finalizar seu agendamento.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Seção Galeria / Portfólio -->
+  <section id="galeria" class="bg-nude-100/70 border-y border-nude-200 py-14 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-roseblush-500">Inspirações</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-wine-800 mt-1">Nosso Portfólio</h2>
+        <p class="text-sm text-[#6C5357] mt-2">Alguns dos estilos mais pedidos pelas nossas clientes.</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="group relative overflow-hidden rounded-3xl aspect-[4/5] bg-gradient-to-br from-roseblush-200 via-roseblush-100 to-nude-100 border border-white shadow-card flex flex-col justify-end p-5 transition hover:-translate-y-1">
+          <img
+            src="portfolio/unha-tradicional/foto1.jpg.jpeg"
+            alt="Unha tradicional"
+            onerror="this.src='https://placehold.co/400x500/F5D0D6/56212B?text=Unha+Tradicional';"
+            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-wine-800/85 via-wine-800/15 to-transparent"></div>
+          <div class="relative z-10">
+            <p class="font-serif text-lg font-semibold text-white">Unha tradicional</p>
+            <p class="text-xs text-roseblush-100">Elegância e naturalidade</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-3xl aspect-[4/5] bg-gradient-to-br from-wine-700 to-wine-800 border border-white shadow-card flex flex-col justify-end p-5 transition hover:-translate-y-1">
+          <img
+            src="portfolio/fibra-de-vidro/foto1.jpg.jpeg"
+            alt="Fibra de vidro"
+            onerror="this.src='https://placehold.co/400x500/8E3E4C/FFFFFF?text=Fibra+de+Vidro';"
+            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-wine-800/90 via-wine-800/20 to-transparent"></div>
+          <div class="relative z-10">
+            <p class="font-serif text-lg font-semibold text-white">Fibra de vidro</p>
+            <p class="text-xs text-roseblush-100">Alongamento e resistência</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-3xl aspect-[4/5] bg-gradient-to-br from-wine-700 to-wine-800 border border-white shadow-card flex flex-col justify-end p-5 transition hover:-translate-y-1">
+          <img
+            src="portfolio/banho-de-gel/foto.jpg.jpeg"
+            alt="Banho de gel"
+            onerror="this.src='https://placehold.co/400x500/56212B/FFFFFF?text=Banho+de+Gel';"
+            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-wine-800/90 via-wine-800/20 to-transparent"></div>
+          <div class="relative z-10">
+            <p class="font-serif text-lg font-semibold text-white">Banho de gel</p>
+            <p class="text-xs text-roseblush-100">Brilho e durabilidade</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-3xl aspect-[4/5] bg-gradient-to-br from-roseblush-300 via-roseblush-200 to-gold-400/20 border border-white shadow-card flex flex-col justify-end p-5 transition hover:-translate-y-1">
+          <img
+            src="portfolio/designer-de-sobrancelhas/foto1.jpg.jpeg"
+            alt="Designer de sobrancelhas"
+            onerror="this.src='https://placehold.co/400x500/E9AEB9/56212B?text=Sobrancelhas';"
+            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-wine-800/85 via-wine-800/15 to-transparent"></div>
+          <div class="relative z-10">
+            <p class="font-serif text-lg font-semibold text-white">Designer de sobrancelhas</p>
+            <p class="text-xs text-roseblush-100">Realce seu olhar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="bg-wine-800 text-nude-100 py-10 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div>
+        <p id="footerStudioName" class="font-serif text-xl font-semibold text-white">Tais Bortoli</p>
+        <p id="footerAddress" class="text-xs text-nude-200/90 mt-1">Rua David Canabarro, 46 - DEA</p>
+        <p class="text-xs text-nude-200/80 mt-0.5">Segunda a Domingo: 08:00 às 18:00 • Atendimento com hora marcada</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a id="footerWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-full transition">
+          <span>💬 Falar no WhatsApp</span>
+        </a>
+        <button id="openConfigFooterBtn" type="button" disabled class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 text-nude-200/50 text-xs px-4 py-2.5 rounded-full cursor-not-allowed opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          Configurar WhatsApp da Manicure
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal de Configuração da Manicure -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-wine-800/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-nude-200 relative">
+      <button id="closeConfigModalBtn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-nude-100 hover:bg-roseblush-100 text-wine-700 flex items-center justify-center transition" aria-label="Fechar">
+        ✕
+      </button>
+      <h3 class="font-serif text-2xl font-bold text-wine-800 mb-1">Configurar Estúdio</h3>
+      <p class="text-xs text-[#6C5357] mb-5">
+        Altere seu WhatsApp e o nome do estúdio. As alterações ficam salvas neste navegador para você testar e usar imediatamente.
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label for="cfgStudioName" class="block text-xs font-bold uppercase tracking-wider text-wine-700 mb-1.5">Nome do Estúdio</label>
+          <input id="cfgStudioName" type="text" class="w-full rounded-xl border border-nude-300 bg-nude-50 px-3.5 py-2.5 text-sm text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400">
+        </div>
+        <div>
+          <label for="cfgWhatsapp" class="block text-xs font-bold uppercase tracking-wider text-wine-700 mb-1.5">WhatsApp da Manicure (com DDD)</label>
+          <input id="cfgWhatsapp" type="tel" placeholder="5554991043674" class="w-full rounded-xl border border-nude-300 bg-nude-50 px-3.5 py-2.5 text-sm text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400">
+          <p class="text-[11px] text-[#8C7377] mt-1">Ex: 55 + DDD + número (apenas números, ex: 5554991043674).</p>
+        </div>
+        <div>
+          <label for="cfgAddress" class="block text-xs font-bold uppercase tracking-wider text-wine-700 mb-1.5">Endereço</label>
+          <input id="cfgAddress" type="text" class="w-full rounded-xl border border-nude-300 bg-nude-50 px-3.5 py-2.5 text-sm text-wine-800 focus:outline-none focus:ring-2 focus:ring-roseblush-400">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button id="cancelConfigBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-wine-700 hover:bg-nude-100 transition">
+          Cancelar
+        </button>
+        <button id="saveConfigBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-wine-600 hover:bg-wine-700 text-white shadow-sm transition">
+          Salvar Configurações
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-wine-800 text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-full shadow-xl">
+    Configurações salvas com sucesso!
+  </div>
+
+  <script>
+    // Dados padrão de configuração (facilmente editáveis pelo modal ou aqui no código)
+    const DEFAULT_CONFIG = {
+      studioName: 'Tais Bortoli',
+      whatsappNumber: '5554991043674',
+      address: 'Rua David Canabarro, 46 - DEA'
+    };
+
+    const STORAGE_KEY = 'tais_bortoli_config_v1';
+    const BOOKINGS_STORAGE_KEY = 'tais_bortoli_bookings_v1';
+
+    const SERVICES = [
+      { id: 'manicure_trad', name: 'Manicure tradicional', price: 33, duration: 40, icon: '💅' },
+      { id: 'pedicure_trad', name: 'Pedicure tradicional', price: 37, duration: 45, icon: '🦶' },
+      { id: 'manicure_gel', name: 'Manicure em gel', price: 50, duration: 75, icon: '✨' },
+      { id: 'pedicure_gel', name: 'Pedicure em gel', price: 57, duration: 60, icon: '💎' },
+      { id: 'banho_gel', name: 'Banho de gel', price: 67, duration: 90, icon: '💧' },
+      { id: 'alongamento_fibra', name: 'Alongamento de fibra de vidro', price: 100, duration: 150, icon: '🌸' },
+      { id: 'manutencao_fibra', name: 'Manutenção de fibra de vidro', price: 80, duration: 150, icon: '🪥' },
+      { id: 'spa_pes', name: 'SPA de Pés', price: 60, duration: 50, icon: '🧖‍♀️' },
+      { id: 'sobrancelhas', name: 'Designer de sobrancelhas', price: 25, duration: 30, icon: '👁️' },
+      { id: 'sobrancelhas_henna', name: 'Designer de sobrancelhas com henna', price: 45, duration: 45, icon: '✨' },
+      { id: 'buco_cera', name: 'Buço com cera', price: 15, duration: 15, icon: '👄' },
+      { id: 'spa_labial', name: 'SPA labial', price: 20, duration: 20, icon: '💄' },
+      { id: 'adic_adesivos', name: 'Adicional: Adesivos e pedrarias', price: 2, duration: 10, icon: '💎' },
+      { id: 'adic_desenho', name: 'Adicional: Desenho à mão livre (a partir de R$ 3)', price: 3, duration: 15, icon: '🖌️' },
+      { id: 'adic_po_glitter', name: 'Adicional: Pó cromado e glitter', price: 3, duration: 10, icon: '✨' }
+    ];
+
+    const TIME_SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+
+    // Estado da aplicação
+    let config = loadConfig();
+    let bookings = loadBookings();
+    let selectedServices = new Set();
+    let selectedTime = '';
+    let isSpecialTime = false;
+
+    // Carregar agendamentos salvos do localStorage
+    function loadBookings() {
+      try {
+        const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Erro ao carregar agendamentos:', e);
+      }
+      return {};
+    }
+
+    // Salvar agendamentos no localStorage
+    function saveBookings() {
+      try {
+        localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings));
+      } catch (e) {
+        console.warn('Erro ao salvar agendamentos:', e);
+      }
+    }
+
+    // Converter horário HH:MM para minutos desde 00:00
+    function timeToMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return null;
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    // Calcular duração total dos serviços selecionados (em minutos)
+    function getSelectedDuration() {
+      return SERVICES
+        .filter(s => selectedServices.has(s.id))
+        .reduce((sum, s) => sum + s.duration, 0);
+    }
+
+    // Verificar disponibilidade de um horário para uma data e duração
+    // Retorna: 'available', 'booked' ou 'insufficient'
+    function getSlotAvailability(dateVal, timeStr, durationMin) {
+      if (!dateVal || !timeStr) return 'available';
+      const dayBookings = bookings[dateVal] || [];
+      const start = timeToMinutes(timeStr);
+      // Se nenhum serviço foi selecionado ainda, considera 60 min apenas para checar se o slot está livre
+      const effectiveDuration = durationMin > 0 ? durationMin : 60;
+      const end = start + effectiveDuration;
+
+      for (const b of dayBookings) {
+        const bStart = timeToMinutes(b.time);
+        const bEnd = bStart + b.duration;
+        // O horário de início já está dentro de um agendamento existente
+        if (start >= bStart && start < bEnd) {
+          return 'booked';
+        }
+        // Há sobreposição com o próximo agendamento (não há tempo suficiente)
+        if (start < bStart && end > bStart) {
+          return 'insufficient';
+        }
+      }
+
+      // Verifica se ultrapassa o limite de atendimento (19:00 = 1140 min)
+      if (durationMin > 0 && end > 19 * 60) {
+        return 'insufficient';
+      }
+
+      return 'available';
+    }
+
+    // Carregar configurações do localStorage
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar configurações:', e);
+      }
+      return { ...DEFAULT_CONFIG };
+    }
+
+    // Salvar configurações no localStorage
+    function saveConfig(newConfig) {
+      config = { ...DEFAULT_CONFIG, ...newConfig };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch (e) {
+        console.warn('Erro ao salvar configurações:', e);
+      }
+      applyConfigToUI();
+      showToast('Configurações salvas com sucesso!');
+    }
+
+    // Aplicar configurações na interface
+    function applyConfigToUI() {
+      document.title = `${config.studioName} — Manicure & Nail Design`;
+      document.getElementById('navStudioName').textContent = config.studioName;
+      document.getElementById('heroStudioName').textContent = config.studioName;
+      document.getElementById('footerStudioName').textContent = config.studioName;
+      document.getElementById('heroAddress').textContent = config.address;
+      document.getElementById('footerAddress').textContent = config.address;
+
+      const cleanPhone = (config.whatsappNumber || '').replace(/\D/g, '');
+      const footerLink = document.getElementById('footerWhatsappLink');
+      if (cleanPhone) {
+        footerLink.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Olá! Gostaria de informações sobre os serviços do ${config.studioName}.`)}`;
+      }
+    }
+
+    // Formatador de moeda BRL
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Formatar data YYYY-MM-DD para DD/MM/YYYY
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '—';
+      const [year, month, day] = isoDate.split('-');
+      return `${day}/${month}/${year}`;
+    }
+
+    // Renderizar cards de serviços
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = '';
+
+      SERVICES.forEach(service => {
+        const isSelected = selectedServices.has(service.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `service-card text-left w-full rounded-2xl border p-4 transition flex items-start justify-between gap-3 ${
+          isSelected ? 'selected' : 'border-nude-200 bg-nude-50/50 hover:border-roseblush-300'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="text-xl leading-none mt-0.5">${service.icon}</span>
+            <div>
+              <p class="font-semibold text-sm text-wine-800 leading-tight">${service.name}</p>
+              <p class="text-xs text-[#7D6367] mt-1">${service.duration} min • <span class="font-semibold text-wine-700">${formatBRL(service.price)}</span></p>
+            </div>
+          </div>
+          <span class="check-badge w-5 h-5 rounded-full border border-nude-300 flex items-center justify-center text-[11px] shrink-0 transition">
+            ${isSelected ? '✓' : ''}
+          </span>
+        `;
+        card.addEventListener('click', () => {
+          if (selectedServices.has(service.id)) {
+            selectedServices.delete(service.id);
+          } else {
+            selectedServices.add(service.id);
+          }
+          renderServices();
+          renderTimeSlots();
+          updateSummary();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    // Renderizar horários
+    function renderTimeSlots() {
+      const grid = document.getElementById('timeSlotsGrid');
+      grid.innerHTML = '';
+
+      const dateVal = document.getElementById('bookingDate').value;
+      const durationMin = getSelectedDuration();
+
+      TIME_SLOTS.forEach(time => {
+        const status = getSlotAvailability(dateVal, time, durationMin);
+        const isDisabled = status !== 'available';
+        const isSelected = !isSpecialTime && selectedTime === time && !isDisabled;
+
+        if (!isSpecialTime && selectedTime === time && isDisabled) {
+          selectedTime = '';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isDisabled;
+
+        if (status === 'booked') {
+          btn.className = 'time-slot rounded-xl border border-nude-200 bg-nude-100 text-[#B09B9E] py-2.5 text-sm font-medium line-through cursor-not-allowed opacity-70';
+          btn.textContent = time;
+          btn.title = 'Horário já ocupado';
+        } else if (status === 'insufficient') {
+          btn.className = 'time-slot rounded-xl border border-amber-200 bg-amber-50 text-amber-700/80 py-2.5 text-xs font-medium cursor-not-allowed';
+          btn.innerHTML = `<span class="block text-sm leading-tight">${time}</span><span class="block text-[9px] leading-tight mt-0.5">Sem tempo</span>`;
+          btn.title = 'Não há tempo suficiente livre para os serviços selecionados';
+        } else {
+          btn.className = `time-slot rounded-xl border py-2.5 text-sm font-semibold transition ${
+            isSelected
+              ? 'selected'
+              : 'border-nude-200 bg-nude-50 text-wine-800 hover:border-roseblush-300 hover:bg-roseblush-100/50'
+          }`;
+          btn.textContent = time;
+          btn.addEventListener('click', () => {
+            showValidationError('');
+            isSpecialTime = false;
+            selectedTime = time;
+            document.getElementById('specialTimeToggleBtn').classList.remove('selected');
+            document.getElementById('specialTimeContainer').classList.add('hidden');
+            renderTimeSlots();
+            updateSummary();
+          });
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    // Atualizar resumo em tempo real
+    function updateSummary() {
+      const chosen = SERVICES.filter(s => selectedServices.has(s.id));
+      const countBadge = document.getElementById('selectedCountBadge');
+      countBadge.textContent = `${chosen.length} ${chosen.length === 1 ? 'selecionado' : 'selecionados'}`;
+
+      const servicesContainer = document.getElementById('summaryServices');
+      if (chosen.length === 0) {
+        servicesContainer.innerHTML = `
+          <p class="italic text-[#9C8488] text-xs py-2 bg-nude-50 rounded-xl px-3 border border-dashed border-nude-300">
+            Nenhum serviço selecionado ainda.
+          </p>
+        `;
+      } else {
+        servicesContainer.innerHTML = chosen.map(s => `
+          <div class="flex items-center justify-between gap-2 bg-nude-50 rounded-xl px-3 py-2 border border-nude-200/80">
+            <span class="font-medium text-wine-800 text-xs sm:text-sm">${s.icon} ${s.name}</span>
+            <span class="font-semibold text-wine-700 text-xs sm:text-sm">${formatBRL(s.price)}</span>
+          </div>
+        `).join('');
+      }
+
+      const total = chosen.reduce((sum, s) => sum + s.price, 0);
+      const duration = chosen.reduce((sum, s) => sum + s.duration, 0);
+
+      document.getElementById('summaryTotal').textContent = formatBRL(total);
+      document.getElementById('summaryDuration').textContent = `${duration} min`;
+
+      const dateVal = document.getElementById('bookingDate').value;
+      document.getElementById('summaryDate').textContent = formatDateBR(dateVal);
+      document.getElementById('summaryTime').textContent = selectedTime
+        ? (isSpecialTime ? `${selectedTime} (Especial)` : selectedTime)
+        : '—';
+
+      const nameVal = document.getElementById('clientName').value.trim();
+      document.getElementById('summaryName').textContent = nameVal || '—';
+    }
+
+    // Mostrar erro de validação
+    function showValidationError(message) {
+      const box = document.getElementById('validationAlert');
+      if (!message) {
+        box.classList.add('hidden');
+        box.textContent = '';
+        return;
+      }
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    // Toast feedback
+    let toastTimer;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Máscara de telefone brasileiro
+    function maskPhone(value) {
+      const digits = value.replace(/\D/g, '').slice(0, 11);
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+      if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+      return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+    }
+
+    // Confirmar e abrir WhatsApp
+    function handleConfirmBooking() {
+      const chosen = SERVICES.filter(s => selectedServices.has(s.id));
+      const dateVal = document.getElementById('bookingDate').value;
+      const nameVal = document.getElementById('clientName').value.trim();
+      const phoneVal = document.getElementById('clientPhone').value.trim();
+      const notesVal = document.getElementById('clientNotes').value.trim();
+
+      if (chosen.length === 0) {
+        showValidationError('Por favor, selecione pelo menos um serviço no Passo 1.');
+        return;
+      }
+      if (!dateVal) {
+        showValidationError('Por favor, escolha uma data no Passo 2.');
+        return;
+      }
+      if (!selectedTime) {
+        showValidationError(
+          isSpecialTime
+            ? 'Por favor, informe o horário especial desejado no Passo 2.'
+            : 'Por favor, selecione um horário disponível no Passo 2.'
+        );
+        return;
+      }
+
+      const total = chosen.reduce((sum, s) => sum + s.price, 0);
+      const duration = chosen.reduce((sum, s) => sum + s.duration, 0);
+
+      // Validar conflito de horário e tempo suficiente antes de confirmar
+      const availability = getSlotAvailability(dateVal, selectedTime, duration);
+      if (availability === 'booked') {
+        showValidationError('Este horário já está ocupado. Por favor, escolha outro horário disponível.');
+        renderTimeSlots();
+        return;
+      }
+      if (availability === 'insufficient') {
+        showValidationError(`Não há tempo suficiente às ${selectedTime} para os serviços selecionados (${duration} min). Por favor, escolha outro horário.`);
+        renderTimeSlots();
+        return;
+      }
+
+      if (!nameVal) {
+        showValidationError('Por favor, informe seu nome completo no Passo 3.');
+        return;
+      }
+      if (phoneVal.replace(/\D/g, '').length < 10) {
+        showValidationError('Por favor, informe um telefone/WhatsApp válido no Passo 3.');
+        return;
+      }
+
+      showValidationError('');
+
+      // Registrar horário ocupado na agenda local para a data selecionada
+      if (!bookings[dateVal]) bookings[dateVal] = [];
+      bookings[dateVal].push({
+        time: selectedTime,
+        duration: duration,
+        client: nameVal
+      });
+      saveBookings();
+      renderTimeSlots();
+      updateSummary();
+
+      const servicesList = chosen.map(s => `• ${s.name} (${formatBRL(s.price)})`).join('\n');
+
+      const message =
+        `Olá! Gostaria de agendar um horário no *${config.studioName}* 💅\n\n` +
+        `*Cliente:* ${nameVal}\n` +
+        `*Telefone:* ${phoneVal}\n\n` +
+        `*Serviços escolhidos:*\n${servicesList}\n\n` +
+        `*Data:* ${formatDateBR(dateVal)}\n` +
+        `*Horário:* ${selectedTime}${isSpecialTime ? ' (Horário especial)' : ''}\n` +
+        `*Duração estimada:* ${duration} min\n` +
+        `*Valor total:* ${formatBRL(total)}` +
+        (notesVal ? `\n\n*Observações:* ${notesVal}` : '');
+
+      const cleanTargetPhone = (config.whatsappNumber || DEFAULT_CONFIG.whatsappNumber).replace(/\D/g, '');
+      const whatsappUrl = `https://wa.me/${cleanTargetPhone}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // Controle do Modal de Configuração
+    function openConfigModal() {
+      document.getElementById('cfgStudioName').value = config.studioName;
+      document.getElementById('cfgWhatsapp').value = config.whatsappNumber;
+      document.getElementById('cfgAddress').value = config.address;
+      const modal = document.getElementById('configModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById('configModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      // Definir data mínima como hoje
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const dateInput = document.getElementById('bookingDate');
+      dateInput.min = `${yyyy}-${mm}-${dd}`;
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+      applyConfigToUI();
+      renderServices();
+      renderTimeSlots();
+      updateSummary();
+
+      // Eventos
+      dateInput.addEventListener('change', () => {
+        if (!isSpecialTime) selectedTime = '';
+        renderTimeSlots();
+        updateSummary();
+      });
+
+      // Eventos de Horário Especial
+      const specialTimeToggleBtn = document.getElementById('specialTimeToggleBtn');
+      const specialTimeContainer = document.getElementById('specialTimeContainer');
+      const specialTimeInput = document.getElementById('specialTimeInput');
+
+      specialTimeToggleBtn.addEventListener('click', () => {
+        isSpecialTime = true;
+        selectedTime = specialTimeInput.value;
+        specialTimeToggleBtn.classList.add('selected');
+        specialTimeContainer.classList.remove('hidden');
+        renderTimeSlots();
+        updateSummary();
+        specialTimeInput.focus();
+      });
+
+      specialTimeInput.addEventListener('input', (e) => {
+        if (isSpecialTime) {
+          selectedTime = e.target.value;
+          updateSummary();
+        }
+      });
+
+      document.getElementById('clientName').addEventListener('input', updateSummary);
+      document.getElementById('clientPhone').addEventListener('input', (e) => {
+        e.target.value = maskPhone(e.target.value);
+      });
+      document.getElementById('confirmWhatsappBtn').addEventListener('click', handleConfirmBooking);
+
+      // Modal (botões de configuração desativados)
+      document.getElementById('closeConfigModalBtn').addEventListener('click', closeConfigModal);
+      document.getElementById('cancelConfigBtn').addEventListener('click', closeConfigModal);
+      document.getElementById('saveConfigBtn').addEventListener('click', () => {
+        const studioName = document.getElementById('cfgStudioName').value.trim() || DEFAULT_CONFIG.studioName;
+        const whatsappNumber = document.getElementById('cfgWhatsapp').value.replace(/\D/g, '') || DEFAULT_CONFIG.whatsappNumber;
+        const address = document.getElementById('cfgAddress').value.trim() || DEFAULT_CONFIG.address;
+        saveConfig({ studioName, whatsappNumber, address });
+        closeConfigModal();
+      });
+
+      document.getElementById('configModal').addEventListener('click', (e) => {
+        if (e.target.id === 'configModal') closeConfigModal();
+      });
+    });
+  </script>
+</body>
+</html>
